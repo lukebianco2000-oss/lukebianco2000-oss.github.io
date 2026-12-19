@@ -1,0 +1,104 @@
+// PadelScope offline cache for the installed web app.
+// Hashed build files are kept once fetched; pages and other files come from the network
+// first, so a new build shows at once, and from the cache when offline. The shot solver
+// (/v1/) and videos (range requests, and the user's own footage) are never cached.
+const CACHE = 'padelscope-9.6-f70b19067ad3';
+const CORE = ["/_expo/static/js/web/__common-b019336c574573ddf781f7d6d17ebabc.js", "/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js", "/_expo/static/js/web/_layout-9682ec5512f603c99ccace685a7218f7.js", "/_expo/static/js/web/calibrate-cbe8b26a8bcadb2f86344b2f55900d4e.js", "/_expo/static/js/web/clips-b67cf0895fa5a13fdb430f2ec01a88d1.js", "/_expo/static/js/web/coach-a1d8b2e39b16fe424a65f507ca75cf55.js", "/_expo/static/js/web/compare-9cd40ec92ceefd0c0174765c899bf9f8.js", "/_expo/static/js/web/compare-a4db4eca3f3806a88c4db519ef59adac.js", "/_expo/static/js/web/entry-c80e1699b512fb80b847888786adbb7f.js", "/_expo/static/js/web/history-f07f424bd98a27a24347d954b1c5f38e.js", "/_expo/static/js/web/index-8abb88f6c49543c33edc5f401feca0aa.js", "/_expo/static/js/web/index-9017cb69e7b431c9bdf22434a4c76f86.js", "/_expo/static/js/web/index-f348aff52f05aa2031dc8f2684c7a105.js", "/_expo/static/js/web/lab-c27f31eba9b626dea549e0b109873364.js", "/_expo/static/js/web/match-190b8d3f76d57ca81e55dd6869686fbc.js", "/_expo/static/js/web/new-4bdd27b2617f873c4117d7f79640335e.js", "/_expo/static/js/web/profile-034c10264e08335d3e314fa2386a1a23.js", "/_expo/static/js/web/record-5f65f174042fa52ec733fcf3bb16a972.js", "/_expo/static/js/web/record-ce4d9cd135109822ba8a9de92b7083e9.js", "/_expo/static/js/web/sessions-c57049360145723cfe7457f775647d3b.js", "/assets/assets/ball.59d56f7877fd173adbfe04212fea2880.jpg", "/assets/assets/coach.bbd15c4a16847cb1091ec56b385f7391.jpg", "/assets/assets/gear.3e5fb2c71a4a5472c8c5815f92b3b04d.jpg", "/assets/assets/match.6378d8dd50f3e59714672d8c1c9e9507.jpg", "/assets/node_modules/@expo-google-fonts/barlow-condensed/700Bold_Italic/BarlowCondensed_700Bold_Italic.c22305d117f3bc8b841e226437350554.ttf", "/assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf", "/assets/node_modules/@expo-google-fonts/manrope/800ExtraBold/Manrope_800ExtraBold.bf7f0a128c232a15714167173b998717.ttf", "/assets/node_modules/expo-router/assets/arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png", "/assets/node_modules/expo-router/assets/error.d1ea1496f9057eb392d5bbf3732a61b7.png", "/assets/node_modules/expo-router/assets/file.19eeb73b9593a38f8e9f418337fc7d10.png", "/assets/node_modules/expo-router/assets/forward.d8b800c443b8972542883e0b9de2bdc6.png", "/assets/node_modules/expo-router/assets/pkg.ab19f4cbc543357183a20571f68380a3.png", "/assets/node_modules/expo-router/assets/react-navigation/elements/back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png", "/assets/node_modules/expo-router/assets/react-navigation/elements/back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png", "/assets/node_modules/expo-router/assets/react-navigation/elements/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png", "/assets/node_modules/expo-router/assets/react-navigation/elements/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55@2x.png", "/assets/node_modules/expo-router/assets/react-navigation/elements/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55@3x.png", "/assets/node_modules/expo-router/assets/react-navigation/elements/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55@4x.png", "/assets/node_modules/expo-router/assets/react-navigation/elements/close-icon.808e1b1b9b53114ec2838071a7e6daa7.png", "/assets/node_modules/expo-router/assets/react-navigation/elements/close-icon.808e1b1b9b53114ec2838071a7e6daa7@2x.png", "/assets/node_modules/expo-router/assets/react-navigation/elements/close-icon.808e1b1b9b53114ec2838071a7e6daa7@3x.png", "/assets/node_modules/expo-router/assets/react-navigation/elements/close-icon.808e1b1b9b53114ec2838071a7e6daa7@4x.png", "/assets/node_modules/expo-router/assets/react-navigation/elements/search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png", "/assets/node_modules/expo-router/assets/sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png", "/assets/node_modules/expo-router/assets/unmatched.20e71bdf79e3a97bf55fd9e164041578.png"]; // populated by the mobile export
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      const root = await fetch('/', {cache:'reload'});
+      if (!root.ok || root.redirected || !(await root.clone().text()).includes('/_expo/static/')) {
+        throw new Error('Waiting for PadelScope sign-in');
+      }
+      await cache.put('/',root);
+      // Save the recording and coach routes even before the first visit.
+      for(let start=0; start<CORE.length; start+=6) {
+        await Promise.all(CORE.slice(start,start+6).map(async path=>{
+          if (await cache.match(path)) return;
+          const response=await fetch(path);
+          if(response.ok && !response.redirected && !response.headers.get('content-type')?.includes('text/html')) {
+            await cache.put(path,response);
+          }
+        }));
+      }
+      await self.skipWaiting();
+    })(),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k.startsWith('padelscope-') && k !== CACHE).map((k) => caches.delete(k)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+// The first page may finish loading before the worker controls it. Save just
+// the app assets it actually loaded so the next launch can be offline.
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'warm' || !Array.isArray(event.data.paths)) return;
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      const paths = [...new Set(event.data.paths)].slice(0, 60);
+      await Promise.allSettled(
+        paths.map(async (path) => {
+          const url = new URL(path, self.location.origin);
+          if (
+            url.origin !== self.location.origin ||
+            !/^\/(?:_expo\/static|assets)\/.*\.(?:js|ttf|woff2?|png|jpg|css)$/.test(url.pathname)
+          )
+            return;
+          if (!(await cache.match(url))) await cache.add(url);
+        }),
+      );
+    })(),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (
+    url.pathname.startsWith('/v1/') ||
+    req.headers.has('range') ||
+    /\.(webm|mp4|mov|m4v)$/i.test(url.pathname)
+  )
+    return;
+
+  if (url.pathname.startsWith('/_expo/static/') || url.pathname.startsWith('/assets/')) {
+    event.respondWith(
+      caches.open(CACHE).then(async (cache) => {
+        const hit = await cache.match(req);
+        if (hit) return hit;
+        const res = await fetch(req);
+        if (res.ok && !res.redirected && !res.headers.get('content-type')?.includes('text/html')) await cache.put(req, res.clone());
+        return res;
+      }),
+    );
+    return;
+  }
+
+  // Never cache login screens, callbacks, private API traffic or arbitrary links.
+  if(req.mode!=='navigate' || !/^\/(?:|match|coach|lab|sessions|session\/[^/]+(?:\/calibrate)?|record|new|profile|history|compare|clips)\/?$/.test(url.pathname)) return;
+  event.respondWith((async()=>{
+    const cache = await caches.open(CACHE);
+    try {
+      const res = await fetch(req);
+      if(!res.redirected && res.status===404) return (await cache.match('/')) || res;
+      return res;
+    } catch {
+      return (await cache.match('/')) || Response.error();
+    }
+  })());
+});
