@@ -1,1 +1,0 @@
-__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),e.findGames=async function(n,s,c,f=0){const u=await(0,t.filmFrom)(n,c);if(!u)return!1;try{const t=await(0,o.courtOf)(u,c);return!!t&&(c.throwIfAborted(),s.court(),await(0,o.readGames)(u,t,s.game,t=>s.progress(t,u.seconds),f),!0)}finally{u.close()}};var t=r(d[0]),o=r(d[1])},1122,[1125,1124]);
