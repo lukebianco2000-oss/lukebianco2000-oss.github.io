@@ -9,9 +9,6 @@ permissions:
   contents: read
   pages: write
   id-token: write
-concurrency:
-  group: publish-the-app
-  cancel-in-progress: true
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -21,10 +18,18 @@ jobs:
       url: ${{ steps.go.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - run: mkdir ../site && cp -r . ../site/ && rm -rf ../site/.git ../site/.github && mv ../site site
-      - uses: actions/upload-pages-artifact@v5
+      # Runs can start out of order, so an older version never replaces a newer one.
+      - id: newest
+        run: |
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          [ "$head" = "$GITHUB_SHA" ] && echo "go=yes" >> "$GITHUB_OUTPUT" || echo "A newer version is on main"
+      - if: steps.newest.outputs.go == 'yes'
+        run: mkdir ../site && cp -r . ../site/ && rm -rf ../site/.git ../site/.github && mv ../site site
+      - if: steps.newest.outputs.go == 'yes'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
           include-hidden-files: true
       - id: go
+        if: steps.newest.outputs.go == 'yes'
         uses: actions/deploy-pages@v5
